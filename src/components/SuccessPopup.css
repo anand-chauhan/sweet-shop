@@ -1,0 +1,197 @@
+.success-popup {
+  width:
+    min(100%, 440px);
+
+  padding:
+    var(--space-6);
+
+  border:
+    1px solid
+    var(--color-border);
+
+  border-radius:
+    var(--radius-xl);
+
+  background:
+    var(--color-surface);
+
+  text-align: center;
+
+  box-shadow:
+    var(--shadow-modal);
+}
+
+
+/* SUCCESS ICON */
+
+.success-icon {
+  display: grid;
+
+  place-items: center;
+
+  width: 68px;
+  height: 68px;
+
+  margin:
+    0 auto
+    var(--space-4);
+
+  border-radius: 50%;
+
+  background:
+    var(--color-success);
+
+  color: white;
+
+  font-size: 2rem;
+
+  font-weight: 900;
+}
+
+
+/* HEADING */
+
+.success-popup h2 {
+  margin:
+    0 0
+    var(--space-2);
+
+  color:
+    var(--color-primary);
+
+  font-family:
+    var(--font-display);
+}
+
+
+/* TEXT */
+
+.success-popup > p {
+  margin-bottom:
+    var(--space-3);
+
+  color:
+    var(--color-muted);
+
+  line-height: 1.5;
+}
+
+
+/* SUMMARY */
+
+.success-summary {
+  display: grid;
+
+  grid-template-columns:
+    1fr auto;
+
+  gap: 10px;
+
+  margin:
+    var(--space-4) 0;
+
+  padding:
+    var(--space-4);
+
+  border:
+    1px solid
+    var(--color-border);
+
+  border-radius:
+    var(--radius-md);
+
+  background:
+    var(--color-surface-soft);
+
+  text-align: left;
+}
+
+
+.success-summary span {
+  color:
+    var(--color-muted);
+}
+
+
+.success-summary strong {
+  max-width: 220px;
+
+  color:
+    var(--color-primary);
+
+  overflow-wrap: anywhere;
+
+  text-align: right;
+}
+
+
+/* DELIVERY NOTE */
+
+.success-delivery-note {
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 10px;
+
+  margin:
+    var(--space-4) 0;
+
+  padding: 12px;
+
+  border:
+    1px solid
+    #ecd4bc;
+
+  border-radius:
+    var(--radius-md);
+
+  background:
+    #fff5e9;
+
+  color:
+    var(--color-muted);
+
+  font-size: 0.78rem;
+
+  line-height: 1.5;
+
+  text-align: left;
+}
+
+
+/* LINK */
+
+.success-popup .link-button {
+  display: block;
+
+  margin-top:
+    var(--space-3);
+}
+
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+
+  .success-popup {
+    width:
+      calc(100% - 24px);
+
+    padding:
+      20px 16px;
+  }
+
+  .success-icon {
+    width: 60px;
+    height: 60px;
+
+    font-size: 1.8rem;
+  }
+
+  .success-summary {
+    padding: 13px;
+
+    font-size: 0.86rem;
+  }
+}

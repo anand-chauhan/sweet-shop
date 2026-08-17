@@ -1,0 +1,140 @@
+.modal-backdrop {
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 100;
+
+  display: grid;
+
+  place-items: center;
+
+  padding:
+    var(--space-4);
+
+  background:
+    rgba(53, 14, 9, 0.68);
+
+  backdrop-filter:
+    blur(5px);
+}
+
+
+.payment-modal {
+  position: relative;
+
+  width:
+    min(100%, 480px);
+
+  padding:
+    var(--space-6);
+
+  border:
+    1px solid
+    var(--color-border);
+
+  border-radius:
+    var(--radius-xl);
+
+  background:
+    var(--color-surface);
+
+  box-shadow:
+    var(--shadow-modal);
+}
+
+
+.modal-close {
+  position: absolute;
+
+  top: 12px;
+  right: 14px;
+
+  display: grid;
+
+  place-items: center;
+
+  width: 36px;
+  height: 36px;
+
+  border: 1px solid var(--color-border);
+
+  border-radius: 50%;
+
+  background:
+    var(--color-surface-soft);
+
+  color:
+    var(--color-primary);
+
+  font-size: 1.4rem;
+
+  cursor: pointer;
+}
+
+
+.modal-close:hover {
+  background:
+    var(--color-accent-soft);
+}
+
+
+.payment-modal h2 {
+  margin:
+    4px 0
+    var(--space-2);
+
+  color:
+    var(--color-primary);
+
+  font-family:
+    var(--font-display);
+}
+
+
+.payment-total {
+  margin-bottom:
+    var(--space-4);
+
+  color:
+    var(--color-muted);
+}
+
+
+.payment-total strong {
+  color:
+    var(--color-primary);
+
+  font-size: 1.1rem;
+}
+
+
+.online-payment-box {
+  margin:
+    var(--space-3) 0;
+
+  padding:
+    var(--space-4);
+
+  border:
+    1px solid
+    #efd5b8;
+
+  border-radius:
+    var(--radius-md);
+
+  background:
+    #fff6e9;
+
+  color:
+    var(--color-text);
+
+  font-size: 0.85rem;
+
+  line-height: 1.5;
+}
+
+
+.online-payment-box p {
+  margin: 0;
+}

@@ -1,0 +1,336 @@
+/* =========================================
+   GLOBAL RESET
+========================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+
+html {
+  scroll-behavior: smooth;
+}
+
+
+body {
+  min-height: 100vh;
+
+  margin: 0;
+
+  background:
+    linear-gradient(
+      180deg,
+      var(--color-background) 0%,
+      var(--color-background-deep) 100%
+    );
+
+  background-attachment: fixed;
+
+  color:
+    var(--color-text);
+
+  font-family:
+    var(--font-sans);
+
+  -webkit-font-smoothing:
+    antialiased;
+}
+
+
+/* =========================================
+   FORM ELEMENTS
+========================================= */
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+
+button {
+  border: 0;
+}
+
+
+button:disabled {
+  cursor: not-allowed;
+
+  opacity: 0.55;
+}
+
+
+input,
+textarea,
+select {
+  color:
+    var(--color-text);
+}
+
+
+img {
+  display: block;
+
+  max-width: 100%;
+}
+
+
+/* =========================================
+   PAGE CONTAINER
+========================================= */
+
+.page-container {
+  width:
+    min(
+      calc(100% - 32px),
+      var(--page-max-width)
+    );
+
+  margin-inline: auto;
+}
+
+
+/* =========================================
+   EYEBROW / SMALL LABEL
+========================================= */
+
+.eyebrow {
+  margin: 0;
+
+  color:
+    var(--color-accent);
+
+  font-size: 0.76rem;
+
+  font-weight: 900;
+
+  letter-spacing: 0.08em;
+
+  text-transform: uppercase;
+}
+
+
+/* =========================================
+   BUTTON BASE
+========================================= */
+
+.primary-button,
+.secondary-button {
+  min-height: 48px;
+
+  padding:
+    12px 18px;
+
+  border-radius:
+    var(--radius-md);
+
+  font-weight: 800;
+
+  text-align: center;
+
+  cursor: pointer;
+
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+
+/* =========================================
+   PRIMARY BUTTON
+========================================= */
+
+.primary-button {
+  border:
+    1px solid
+    var(--color-primary);
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--color-primary-light),
+      var(--color-primary)
+    );
+
+  color: white;
+
+  box-shadow:
+    0 8px 20px
+    rgba(122, 22, 15, 0.18);
+}
+
+
+.primary-button:hover:not(:disabled) {
+  transform:
+    translateY(-1px);
+
+  background:
+    linear-gradient(
+      135deg,
+      #a52a1d,
+      var(--color-primary-dark)
+    );
+
+  box-shadow:
+    0 10px 24px
+    rgba(122, 22, 15, 0.22);
+}
+
+
+/* =========================================
+   SECONDARY BUTTON
+========================================= */
+
+.secondary-button {
+  border:
+    1px solid
+    var(--color-border-strong);
+
+  background:
+    var(--color-surface);
+
+  color:
+    var(--color-primary);
+}
+
+
+.secondary-button:hover:not(:disabled) {
+  border-color:
+    var(--color-accent);
+
+  background:
+    #fff7ee;
+}
+
+
+/* =========================================
+   UTILITY
+========================================= */
+
+.full-width {
+  width: 100%;
+}
+
+
+.link-button {
+  display: inline-block;
+
+  text-decoration: none;
+}
+
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+.empty-state {
+  padding:
+    var(--space-7);
+
+  border:
+    1px dashed
+    var(--color-border-strong);
+
+  border-radius:
+    var(--radius-xl);
+
+  background:
+    var(--color-surface-soft);
+
+  color:
+    var(--color-muted);
+
+  text-align: center;
+}
+
+
+/* =========================================
+   FORM ERROR
+========================================= */
+
+.form-error {
+  padding:
+    11px 14px;
+
+  border:
+    1px solid
+    rgba(209, 67, 67, 0.24);
+
+  border-radius:
+    10px;
+
+  background:
+    rgba(209, 67, 67, 0.08);
+
+  color:
+    #a72c2c;
+
+  font-size:
+    0.86rem;
+
+  font-weight:
+    600;
+}
+
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+
+::-webkit-scrollbar {
+  width: 9px;
+}
+
+
+::-webkit-scrollbar-track {
+  background:
+    #fff4e8;
+}
+
+
+::-webkit-scrollbar-thumb {
+  border-radius:
+    999px;
+
+  background:
+    #d8b399;
+}
+
+
+::-webkit-scrollbar-thumb:hover {
+  background:
+    #bd8b69;
+}
+
+
+/* =========================================
+   TEXT SELECTION
+========================================= */
+
+::selection {
+  background:
+    rgba(233, 120, 8, 0.20);
+
+  color:
+    var(--color-primary-dark);
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 640px) {
+
+  .page-container {
+    width:
+      min(
+        calc(100% - 22px),
+        var(--page-max-width)
+      );
+  }
+
+}

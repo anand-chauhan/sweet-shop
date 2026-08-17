@@ -1,0 +1,115 @@
+.quantity-control {
+  display: inline-grid;
+  grid-template-columns: 40px 44px 40px;
+
+  align-items: center;
+
+  overflow: hidden;
+
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+
+  background: #ffffff;
+}
+
+
+/* BUTTON */
+
+.quantity-control button {
+  width: 100%;
+  height: 40px;
+
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  color: var(--color-primary);
+
+  font-size: 1.25rem;
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.quantity-control button:hover {
+  background: var(--color-accent-soft);
+
+  color: var(--color-accent);
+}
+
+.quantity-control button:active {
+  transform: scale(0.92);
+}
+
+
+/* QUANTITY */
+
+.quantity-control span {
+  display: grid;
+  place-items: center;
+
+  min-width: 0;
+
+  height: 40px;
+
+  border-left: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
+
+  color: var(--color-primary);
+
+  text-align: center;
+
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+
+/* COMPACT */
+
+.quantity-control.is-compact {
+  grid-template-columns: 36px 40px 36px;
+}
+
+.quantity-control.is-compact button {
+  height: 36px;
+}
+
+.quantity-control.is-compact span {
+  height: 36px;
+
+  font-size: 0.85rem;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 640px) {
+
+  .quantity-control {
+    grid-template-columns: 42px 44px 42px;
+  }
+
+  .quantity-control button {
+    height: 42px;
+  }
+
+  .quantity-control span {
+    height: 42px;
+  }
+
+  .quantity-control.is-compact {
+    grid-template-columns: 38px 42px 38px;
+  }
+
+  .quantity-control.is-compact button,
+  .quantity-control.is-compact span {
+    height: 38px;
+  }
+}

@@ -1,0 +1,140 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800;900&display=swap');
+
+
+:root {
+
+  /* =========================================
+     ASWAD FOODS BRAND COLORS
+  ========================================= */
+
+  --color-primary: #7a160f;
+
+  --color-primary-dark: #4d0d09;
+
+  --color-primary-light: #a72b1e;
+
+  --color-accent: #e97808;
+
+  --color-accent-light: #f59a25;
+
+  --color-accent-soft: rgba(233, 120, 8, 0.12);
+
+
+  /* =========================================
+     BACKGROUNDS
+  ========================================= */
+
+  --color-background: #fffaf5;
+
+  --color-background-deep: #fff4e8;
+
+  --color-surface: #ffffff;
+
+  --color-surface-elevated: #fffdf9;
+
+  --color-surface-soft: #fff6ee;
+
+
+  /* =========================================
+     TEXT
+  ========================================= */
+
+  --color-text: #421a14;
+
+  --color-muted: #866d60;
+
+
+  /* =========================================
+     BORDERS
+  ========================================= */
+
+  --color-border: #ead9cb;
+
+  --color-border-strong: #ddc3b0;
+
+
+  /* =========================================
+     STATUS COLORS
+  ========================================= */
+
+  --color-success: #239653;
+
+  --color-danger: #d14343;
+
+  --color-warning-soft: #fff1d6;
+
+
+  /* =========================================
+     FONTS
+  ========================================= */
+
+  --font-sans:
+    "Roboto",
+    sans-serif;
+
+  --font-display:
+    "Roboto",
+    sans-serif;
+
+
+  /* =========================================
+     SPACING
+  ========================================= */
+
+  --space-1: 4px;
+
+  --space-2: 8px;
+
+  --space-3: 12px;
+
+  --space-4: 16px;
+
+  --space-5: 24px;
+
+  --space-6: 32px;
+
+  --space-7: 48px;
+
+  --space-8: 64px;
+
+
+  /* =========================================
+     RADIUS
+  ========================================= */
+
+  --radius-md: 12px;
+
+  --radius-lg: 18px;
+
+  --radius-xl: 24px;
+
+  --radius-2xl: 32px;
+
+  --radius-pill: 999px;
+
+
+  /* =========================================
+     SHADOWS
+  ========================================= */
+
+  --shadow-soft:
+    0 8px 24px
+    rgba(91, 29, 18, 0.07);
+
+  --shadow-card:
+    0 12px 32px
+    rgba(91, 29, 18, 0.10);
+
+  --shadow-modal:
+    0 24px 70px
+    rgba(59, 16, 10, 0.22);
+
+
+  /* =========================================
+     LAYOUT
+  ========================================= */
+
+  --header-height: 72px;
+
+  --page-max-width: 1240px;
+}

@@ -1,0 +1,90 @@
+.accordion {
+  overflow: hidden;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+
+  background: var(--color-surface);
+
+  box-shadow: var(--shadow-soft);
+}
+
+.accordion + .accordion {
+  margin-top: var(--space-4);
+}
+
+
+.accordion-trigger {
+  display: flex;
+
+  width: 100%;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: var(--space-3);
+
+  padding: var(--space-4);
+
+  border: 0;
+
+  background: var(--color-surface);
+
+  color: var(--color-text);
+
+  text-align: left;
+
+  cursor: pointer;
+}
+
+
+.accordion-trigger strong,
+.accordion-trigger small {
+  display: block;
+}
+
+.accordion-trigger strong {
+  color: var(--color-primary);
+
+  font-size: 1rem;
+}
+
+.accordion-trigger small {
+  margin-top: 4px;
+
+  color: var(--color-muted);
+}
+
+
+.accordion-trigger > b {
+  display: grid;
+  place-items: center;
+
+  width: 34px;
+  height: 34px;
+
+  border-radius: 50%;
+
+  background: var(--color-accent-soft);
+
+  color: var(--color-accent);
+
+  font-size: 1.25rem;
+}
+
+
+.accordion-content {
+  padding:
+    0
+    var(--space-4)
+    var(--space-4);
+
+  border-top:
+    1px solid
+    var(--color-border);
+}
+
+
+.accordion.is-disabled {
+  opacity: 0.55;
+}

@@ -154,80 +154,229 @@
 
 /* MOBILE */
 
+/* =========================================
+   MOBILE PRODUCT CARD
+========================================= */
+
 @media (max-width: 640px) {
 
   .sweet-card {
-    grid-template-columns: 104px minmax(0, 1fr);
+    display: block;
 
-    min-height: 180px;
+    width: 100%;
+    min-height: 0;
 
-    border-radius: var(--radius-lg);
+    overflow: hidden;
+
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+
+    background: var(--color-surface);
+
+    box-shadow:
+      0 8px 22px
+      rgba(91, 29, 18, 0.08);
   }
+
+
+  /* Product image */
 
   .sweet-card > img {
-    min-height: 180px;
+    width: 100%;
+    height: 190px;
+    min-height: 0;
+
+    object-fit: cover;
+
+    border-radius: 0;
+
+    background: var(--color-surface-soft);
   }
+
+
+  /* Product content */
 
   .sweet-card-body {
-    padding: 13px;
+    display: block;
+
+    padding: 15px;
   }
+
+
+  /* Category + product title + weight */
 
   .sweet-card-heading {
+    position: relative;
+
     display: block;
+
+    padding-right: 65px;
   }
 
-  .sweet-card-heading h3 {
-    font-size: 1.05rem;
-  }
 
   .sweet-card-heading p {
-    margin-bottom: 4px;
+    margin: 0 0 4px;
+
+    color: var(--color-accent);
 
     font-size: 0.68rem;
+    font-weight: 900;
+
+    letter-spacing: 0.03em;
+
+    text-transform: uppercase;
   }
+
+
+  .sweet-card-heading h3 {
+    margin: 0;
+
+    color: var(--color-primary);
+
+    font-size: 1.08rem;
+    line-height: 1.3;
+  }
+
+
+  /* Weight badge */
 
   .sweet-card-heading > span {
-    display: inline-block;
+    position: absolute;
 
-    margin-top: 6px;
+    top: 0;
+    right: 0;
 
-    padding: 5px 8px;
+    margin: 0;
 
-    font-size: 0.7rem;
+    padding: 5px 9px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+
+    background: var(--color-surface-soft);
+
+    color: var(--color-muted);
+
+    font-size: 0.68rem;
+    font-weight: 700;
   }
+
+
+  /* Description */
 
   .sweet-description {
     display: -webkit-box;
 
-    margin: 8px 0;
+    margin: 10px 0 14px;
 
     overflow: hidden;
 
-    font-size: 0.76rem;
-    line-height: 1.4;
+    color: var(--color-muted);
+
+    font-size: 0.8rem;
+    line-height: 1.45;
 
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
 
+
+  /* Price + quantity */
+
   .sweet-card-footer {
-    margin-top: 8px;
-    margin-bottom: 9px;
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin: 0 0 12px;
   }
 
+
   .sweet-card-footer strong {
-    font-size: 1rem;
+    color: var(--color-primary);
+
+    font-size: 1.15rem;
+    font-weight: 900;
   }
+
+
+  /* Add to cart */
 
   .sweet-card .primary-button {
     width: 100%;
 
-    min-height: 42px;
+    min-height: 46px;
 
-    padding: 8px 10px;
+    padding: 10px 14px;
 
-    font-size: 0.82rem;
+    border-radius: 12px;
+
+    font-size: 0.88rem;
+    font-weight: 800;
   }
+
+}
+
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+
+  .sweet-card {
+    border-radius: 16px;
+  }
+
+
+  .sweet-card > img {
+    height: 165px;
+  }
+
+
+  .sweet-card-body {
+    padding: 13px;
+  }
+
+
+  .sweet-card-heading {
+    padding-right: 58px;
+  }
+
+
+  .sweet-card-heading h3 {
+    font-size: 1rem;
+  }
+
+
+  .sweet-card-heading > span {
+    padding: 4px 7px;
+
+    font-size: 0.64rem;
+  }
+
+
+  .sweet-description {
+    margin: 8px 0 12px;
+
+    font-size: 0.76rem;
+  }
+
+
+  .sweet-card-footer strong {
+    font-size: 1.05rem;
+  }
+
+
+  .sweet-card .primary-button {
+    min-height: 44px;
+
+    font-size: 0.84rem;
+  }
+
 }
 
 

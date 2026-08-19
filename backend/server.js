@@ -3,6 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import Razorpay from 'razorpay';
 import crypto from 'crypto';
+import { PRODUCT_PRICES } from './productCatalog.js';
 
 dotenv.config();
 
@@ -11,18 +12,27 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 
-/*
- * Middleware
- */
+/* =========================================
+   ENV VALIDATION
+========================================= */
 
-app.use(cors());
+const REQUIRED_ENV = [
+  'RAZORPAY_KEY_ID',
+  'RAZORPAY_KEY_SECRET',
+  'FRONTEND_URL',
+];
 
-app.use(express.json());
+for (const key of REQUIRED_ENV) {
+  if (!process.env[key]) {
+    console.error(`Missing environment variable: ${key}`);
+    process.exit(1);
+  }
+}
 
 
-/*
- * Razorpay Instance
- */
+/* =========================================
+   RAZORPAY INSTANCE
+========================================= */
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
@@ -30,276 +40,575 @@ const razorpay = new Razorpay({
 });
 
 
+/* =========================================
+   CORS
+========================================= */
+
+const allowedOrigins = [
+  process.env.FRONTEND_URL,
+  'http://localhost:5173',
+];
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      /*
+       * Allow requests without Origin
+       * such as server-to-server tools.
+       */
+      if (!origin) {
+        return callback(null, true);
+      }
+
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(
+        new Error('Not allowed by CORS')
+      );
+    },
+
+    methods: [
+      'GET',
+      'POST',
+    ],
+
+    allowedHeaders: [
+      'Content-Type',
+    ],
+  })
+);
+
+
+/* =========================================
+   JSON MIDDLEWARE
+========================================= */
+
 /*
- * Health Check
+ * Webhook route raw body ke saath
+ * JSON middleware se pehle hona chahiye.
  */
+
+app.post(
+  '/api/payment/webhook',
+  express.raw({
+    type: 'application/json',
+  }),
+  (req, res) => {
+    try {
+      const webhookSecret =
+        process.env.RAZORPAY_WEBHOOK_SECRET;
+
+      if (!webhookSecret) {
+        console.error(
+          'RAZORPAY_WEBHOOK_SECRET is not configured.'
+        );
+
+        return res.status(500).json({
+          success: false,
+        });
+      }
+
+      const receivedSignature =
+        req.headers['x-razorpay-signature'];
+
+      if (!receivedSignature) {
+        return res.status(400).json({
+          success: false,
+        });
+      }
+
+      const expectedSignature =
+        crypto
+          .createHmac(
+            'sha256',
+            webhookSecret
+          )
+          .update(req.body)
+          .digest('hex');
+
+
+      const expectedBuffer =
+        Buffer.from(
+          expectedSignature,
+          'utf8'
+        );
+
+      const receivedBuffer =
+        Buffer.from(
+          receivedSignature,
+          'utf8'
+        );
+
+
+      if (
+        expectedBuffer.length !==
+        receivedBuffer.length
+      ) {
+        return res.status(400).json({
+          success: false,
+        });
+      }
+
+
+      const valid =
+        crypto.timingSafeEqual(
+          expectedBuffer,
+          receivedBuffer
+        );
+
+
+      if (!valid) {
+        return res.status(400).json({
+          success: false,
+        });
+      }
+
+
+      const event =
+        JSON.parse(
+          req.body.toString()
+        );
+
+
+      /*
+       * No database in current project.
+       * Filhaal webhook ko verified
+       * event logging ke liye use karenge.
+       *
+       * Later DB/storage add karne par
+       * order status yahin persist hoga.
+       */
+
+      if (
+        event.event ===
+        'payment.captured'
+      ) {
+        const payment =
+          event.payload.payment.entity;
+
+        console.log(
+          'Razorpay payment captured:',
+          {
+            paymentId:
+              payment.id,
+
+            orderId:
+              payment.order_id,
+
+            amount:
+              payment.amount,
+
+            status:
+              payment.status,
+          }
+        );
+      }
+
+
+      if (
+        event.event ===
+        'order.paid'
+      ) {
+        const order =
+          event.payload.order.entity;
+
+        console.log(
+          'Razorpay order paid:',
+          {
+            orderId:
+              order.id,
+
+            amount:
+              order.amount_paid,
+
+            status:
+              order.status,
+          }
+        );
+      }
+
+
+      return res.status(200).json({
+        success: true,
+      });
+
+    } catch (error) {
+      console.error(
+        'Webhook Error:',
+        error
+      );
+
+      return res.status(500).json({
+        success: false,
+      });
+    }
+  }
+);
+
+
+app.use(
+  express.json({
+    limit: '100kb',
+  })
+);
+
+
+/* =========================================
+   HEALTH CHECK
+========================================= */
 
 app.get('/', (req, res) => {
   res.json({
     success: true,
-    message: 'Sweet Shop Payment API is running',
+    message:
+      'Aswad Foods Payment API is running',
   });
 });
 
 
-/*
- * ==========================================
- * CREATE RAZORPAY ORDER
- * ==========================================
- */
-
-app.post('/api/payment/create-order', async (req, res) => {
-
-  try {
-
-    const {
-      amount,
-      receipt,
-    } = req.body;
-
-
-    /*
-     * Validate amount
-     */
-
-    const numericAmount = Number(amount);
-
-
-    if (
-      !numericAmount ||
-      numericAmount <= 0
-    ) {
-
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid payment amount.',
-      });
-
-    }
-
-
-    /*
-     * Razorpay amount must be in paise.
-     *
-     * Example:
-     * ₹1000 = 100000 paise
-     */
-
-    const amountInPaise =
-      Math.round(numericAmount * 100);
-
-
-    /*
-     * Create Razorpay Order
-     */
-
-    const razorpayOrder =
-      await razorpay.orders.create({
-
-        amount:
-          amountInPaise,
-
-        currency:
-          'INR',
-
-        receipt:
-          receipt ||
-          `sweet_${Date.now()}`,
-
-      });
-
-
-    /*
-     * Return order to frontend
-     */
-
-    return res.status(200).json({
-
-      success: true,
-
-      key:
-        process.env.RAZORPAY_KEY_ID,
-
-      order: {
-        id:
-          razorpayOrder.id,
-
-        amount:
-          razorpayOrder.amount,
-
-        currency:
-          razorpayOrder.currency,
-
-        receipt:
-          razorpayOrder.receipt,
-      },
-
-    });
-
-  }
-
-  catch (error) {
-
-    console.error(
-      'Create Razorpay Order Error:',
-      error
-    );
-
-
-    return res.status(500).json({
-
-      success: false,
-
-      message:
-        'Unable to create payment order.',
-
-    });
-
-  }
-
+app.get('/api/health', (req, res) => {
+  res.json({
+    success: true,
+    service:
+      'Aswad Foods Payment API',
+  });
 });
 
 
-/*
- * ==========================================
- * VERIFY RAZORPAY PAYMENT
- * ==========================================
- */
+/* =========================================
+   CREATE RAZORPAY ORDER
+========================================= */
 
-app.post('/api/payment/verify', async (req, res) => {
+app.post(
+  '/api/payment/create-order',
+  async (req, res) => {
+    try {
+      const {
+        items,
+        receipt,
+      } = req.body;
 
-  try {
+      if (
+        !Array.isArray(items) ||
+        items.length === 0
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: 'Cart items are required.',
+        });
+      }
 
-    const {
-      razorpay_order_id,
-      razorpay_payment_id,
-      razorpay_signature,
-    } = req.body;
+      let subtotal = 0;
+
+      for (const item of items) {
+        const price =
+          PRODUCT_PRICES[item.id];
+
+        const quantity =
+          Number(item.quantity);
+
+        if (
+          !price ||
+          !Number.isInteger(quantity) ||
+          quantity <= 0
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: 'Invalid cart item.',
+          });
+        }
+
+        subtotal +=
+          price * quantity;
+      }
+
+      const gst =
+        subtotal * 0.05;
+
+      const packaging =
+        subtotal * 0.03;
+
+      const finalAmount =
+        subtotal + gst + packaging;
+
+      const amountInPaise =
+        Math.round(finalAmount * 100);
+
+      const razorpayOrder =
+        await razorpay.orders.create({
+          amount:
+            amountInPaise,
+
+          currency:
+            'INR',
+
+          receipt:
+            receipt ||
+            `aswad_${Date.now()}`,
+
+          notes: {
+            source:
+              'Aswad Foods Website',
+          },
+        });
 
 
-    /*
-     * Required fields
-     */
+      return res.status(200).json({
+        success: true,
 
-    if (
-      !razorpay_order_id ||
-      !razorpay_payment_id ||
-      !razorpay_signature
-    ) {
+        key:
+          process.env.RAZORPAY_KEY_ID,
 
-      return res.status(400).json({
+        order: {
+          id:
+            razorpayOrder.id,
 
-        success: false,
+          amount:
+            razorpayOrder.amount,
 
-        message:
-          'Payment verification details are missing.',
+          currency:
+            razorpayOrder.currency,
 
+          receipt:
+            razorpayOrder.receipt,
+        },
       });
 
-    }
+    } catch (error) {
+      console.error(
+        'Create Razorpay Order Error:',
+        error
+      );
 
 
-    /*
-     * Razorpay signature payload:
-     *
-     * order_id | payment_id
-     */
-
-    const body =
-      `${razorpay_order_id}|${razorpay_payment_id}`;
-
-
-    /*
-     * Generate signature using
-     * Razorpay KEY_SECRET
-     */
-
-    const expectedSignature =
-      crypto
-        .createHmac(
-          'sha256',
-          process.env.RAZORPAY_KEY_SECRET
-        )
-        .update(body)
-        .digest('hex');
-
-
-    /*
-     * Compare signatures
-     */
-
-    const isVerified =
-      expectedSignature ===
-      razorpay_signature;
-
-
-    if (!isVerified) {
-
-      return res.status(400).json({
-
+      return res.status(500).json({
         success: false,
-
         message:
-          'Payment verification failed.',
-
+          'Unable to create payment order.',
       });
-
     }
+  }
+);
 
 
-    /*
-     * Payment verified
-     */
+/* =========================================
+   VERIFY PAYMENT
+========================================= */
 
-    return res.status(200).json({
-
-      success: true,
-
-      message:
-        'Payment verified successfully.',
-
-      paymentId:
-        razorpay_payment_id,
-
-      razorpayOrderId:
+app.post(
+  '/api/payment/verify',
+  async (req, res) => {
+    try {
+      const {
         razorpay_order_id,
+        razorpay_payment_id,
+        razorpay_signature,
+      } = req.body;
 
-    });
 
+      if (
+        !razorpay_order_id ||
+        !razorpay_payment_id ||
+        !razorpay_signature
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            'Payment verification details are missing.',
+        });
+      }
+
+
+      /*
+       * Verify Razorpay Checkout Signature
+       */
+
+      const body =
+        `${razorpay_order_id}|${razorpay_payment_id}`;
+
+
+      const expectedSignature =
+        crypto
+          .createHmac(
+            'sha256',
+            process.env.RAZORPAY_KEY_SECRET
+          )
+          .update(body)
+          .digest('hex');
+
+
+      const expectedBuffer =
+        Buffer.from(
+          expectedSignature,
+          'utf8'
+        );
+
+      const receivedBuffer =
+        Buffer.from(
+          razorpay_signature,
+          'utf8'
+        );
+
+
+      if (
+        expectedBuffer.length !==
+        receivedBuffer.length
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            'Payment verification failed.',
+        });
+      }
+
+
+      const signatureVerified =
+        crypto.timingSafeEqual(
+          expectedBuffer,
+          receivedBuffer
+        );
+
+
+      if (!signatureVerified) {
+        return res.status(400).json({
+          success: false,
+          message:
+            'Payment verification failed.',
+        });
+      }
+
+
+      /*
+       * Fetch actual payment directly
+       * from Razorpay server.
+       */
+
+      const payment =
+        await razorpay.payments.fetch(
+          razorpay_payment_id
+        );
+
+
+      /*
+       * Payment must belong to
+       * same Razorpay order.
+       */
+
+      if (
+        payment.order_id !==
+        razorpay_order_id
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            'Payment order mismatch.',
+        });
+      }
+
+
+      /*
+       * Fulfil only captured payments.
+       */
+
+      if (
+        payment.status !==
+        'captured'
+      ) {
+        return res.status(409).json({
+          success: false,
+          message:
+            'Payment is not captured yet.',
+          paymentStatus:
+            payment.status,
+        });
+      }
+
+
+      return res.status(200).json({
+        success: true,
+
+        message:
+          'Payment verified successfully.',
+
+        paymentId:
+          payment.id,
+
+        razorpayOrderId:
+          payment.order_id,
+
+        paymentStatus:
+          payment.status,
+
+        amount:
+          payment.amount,
+
+        currency:
+          payment.currency,
+      });
+
+    } catch (error) {
+      console.error(
+        'Payment Verification Error:',
+        error
+      );
+
+
+      return res.status(500).json({
+        success: false,
+        message:
+          'Unable to verify payment.',
+      });
+    }
   }
-
-  catch (error) {
-
-    console.error(
-      'Payment Verification Error:',
-      error
-    );
+);
 
 
-    return res.status(500).json({
+/* =========================================
+   404
+========================================= */
 
-      success: false,
-
-      message:
-        'Unable to verify payment.',
-
-    });
-
-  }
-
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message:
+      'API route not found.',
+  });
 });
 
 
-/*
- * ==========================================
- * START SERVER
- * ==========================================
- */
+/* =========================================
+   GLOBAL ERROR HANDLER
+========================================= */
+
+app.use(
+  (
+    error,
+    req,
+    res,
+    next
+  ) => {
+    console.error(
+      'Server Error:',
+      error
+    );
+
+    res.status(500).json({
+      success: false,
+      message:
+        'Internal server error.',
+    });
+  }
+);
+
+
+/* =========================================
+   START SERVER
+========================================= */
 
 app.listen(PORT, () => {
-
   console.log(
-    `Payment server running on http://localhost:${PORT}`
+    `Aswad Foods Payment API running on port ${PORT}`
   );
-
 });

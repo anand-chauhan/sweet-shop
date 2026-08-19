@@ -1,0 +1,17 @@
+export const PRODUCT_PRICES = {
+  'keshar-shrikhand': 560,
+  'keshar-amrakhand': 600,
+  'steam-modak': 330,
+  'fried-modak': 45,
+  'bhajani-chakali': 640,
+  'patal-poha-chiwda': 540,
+  'dink-dryfruit-laddu': 1500,
+  'gulab-jamun': 20,
+  'rasgulla': 25,
+  'puran-poli': 55,
+  'misal-pav': 140,
+  'butter-pav-bhaji': 130,
+  'cheese-pav-bhaji': 155,
+  'plain-pav': 20,
+  'butter-pav': 30,
+};

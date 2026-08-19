@@ -922,7 +922,7 @@ export default function CheckoutPage() {
           totalAmount={
             charges.total
           }
-
+          items={cart}
           customer={{
             name:
               customer.name.trim(),

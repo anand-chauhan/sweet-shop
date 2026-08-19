@@ -1,5 +1,5 @@
 export const SHOP_CONFIG = {
-  shopName: 'Sweet Delights',
+  shopName: 'Aswad Foods',
 
   // Owner WhatsApp number
   // Format: country code + mobile number, without "+" or spaces

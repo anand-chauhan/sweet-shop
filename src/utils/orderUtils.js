@@ -34,12 +34,9 @@ export function calculateCharges(subtotal) {
 
 // Generate Order ID
 export function createOrderId() {
-  const timestamp =
-    Date.now()
-      .toString()
-      .slice(-10);
-
-  return `SWEET-${timestamp}`;
+  return Math.floor(
+    1000 + Math.random() * 9000
+  ).toString();
 }
 
 

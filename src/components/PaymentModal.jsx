@@ -10,6 +10,7 @@ import './PaymentModal.css';
 export default function PaymentModal({
   totalAmount,
   customer,
+  items,
   onClose,
   onPaymentSuccess,
 }) {
@@ -47,8 +48,12 @@ export default function PaymentModal({
           },
 
           body: JSON.stringify({
-            amount: totalAmount,
-            receipt: `sweet_${Date.now()}`,
+            items: items.map((item) => ({
+              id: item.id,
+              quantity: item.quantity,
+            })),
+
+            receipt: `aswad_${Date.now()}`,
           }),
         }
       );

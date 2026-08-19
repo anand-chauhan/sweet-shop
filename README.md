@@ -1,22 +1,56 @@
-# Sweet Shop Sale System
+# 🍬 Sweet Shop Sale System
 
-Mobile-first React/Vite sweet shop ordering project.
+Live Website: https://sweet-shop-one-pi.vercel.app/
 
-## Features
+A mobile-first sweet shop ordering website built with **React + Vite**.
 
-- Sweet products stored in `src/data/sweets.js`
-- Search by sweet name, category or description
-- Quantity increment/decrement
-- Cart persisted in `localStorage`
-- Accordion-based cart and checkout form
-- Customer details saved in the browser
-- Minimum order validation of ₹1,000
-- Configurable advance delivery date
-- COD or online-payment-link flow
-- Order ID generation
-- WhatsApp message containing full order details
-- Success popup
-- Responsive CSS using centralized CSS variables
+The project allows customers to browse sweets, search products, manage their cart, provide delivery details, calculate GST and packaging charges, and send the complete order details to the shop owner through WhatsApp.
+
+## ✨ Features
+
+- 📱 Mobile-first responsive design
+- 🍬 Sweet products managed through `src/data/sweets.js`
+- 🔍 Search sweets by name, category, or description
+- ➕➖ Increase/decrease product quantity
+- 🛒 Cart management with `localStorage` persistence
+- 💰 Minimum order amount of ₹1,000
+- 📅 Same-day delivery restriction
+- 📦 Minimum 1-day advance delivery booking
+- 🧾 GST calculation — 5%
+- 📦 Packaging charge — 3%
+- 🚚 Delivery charges shown separately and calculated by the shop
+- 👤 Customer name, mobile number, address, and delivery date
+- 🧮 Automatic order total calculation
+- 🆔 Automatic order ID generation
+- 📲 WhatsApp order message with complete order details
+- ✅ Order success confirmation popup
+- 📱 Responsive checkout and cart experience
+- 🎨 Centralized CSS variables for consistent styling
+
+## 🛒 Order Flow
+
+```text
+Customer visits website
+        ↓
+Browse / Search sweets
+        ↓
+Select quantity
+        ↓
+Add sweets to cart
+        ↓
+Minimum order ₹1,000 validation
+        ↓
+Enter customer & delivery details
+        ↓
+GST 5% + Packaging 3%
+        ↓
+Delivery charge shown as EXTRA
+        ↓
+Confirm order
+        ↓
+WhatsApp opens with complete order details
+        ↓
+Shop owner receives the order
 
 ## Run
 
@@ -25,17 +59,4 @@ npm install
 npm run dev
 ```
 
-## Configure
 
-Edit `src/config/shopConfig.js`:
-
-- `adminWhatsAppNumber`
-- `minimumOrderAmount`
-- `minimumAdvanceDays`
-- `onlinePaymentUrl`
-
-## Important frontend-only limitation
-
-WhatsApp cannot be sent silently from the browser. The project opens WhatsApp with a prefilled message; the customer must press Send.
-
-A frontend-only site also cannot securely verify a real online payment. The included online flow opens a configurable payment link and lets the customer confirm manually. Real payment verification requires a backend or secure serverless function.

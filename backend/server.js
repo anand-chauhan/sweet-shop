@@ -3,7 +3,8 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import Razorpay from 'razorpay';
 import crypto from 'crypto';
-import { PRODUCT_PRICES } from './productCatalog.js';
+import { PRODUCT_CATALOG } from './productCatalog.js';
+import pool from './db.js';
 
 dotenv.config();
 
@@ -171,16 +172,6 @@ app.post(
           req.body.toString()
         );
 
-
-      /*
-       * No database in current project.
-       * Filhaal webhook ko verified
-       * event logging ke liye use karenge.
-       *
-       * Later DB/storage add karne par
-       * order status yahin persist hoga.
-       */
-
       if (
         event.event ===
         'payment.captured'
@@ -276,7 +267,6 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-
 /* =========================================
    CREATE RAZORPAY ORDER
 ========================================= */
@@ -303,8 +293,11 @@ app.post(
       let subtotal = 0;
 
       for (const item of items) {
+        const product =
+          PRODUCT_CATALOG[item.id];
+
         const price =
-          PRODUCT_PRICES[item.id];
+          product?.price;
 
         const quantity =
           Number(item.quantity);
@@ -400,13 +393,23 @@ app.post(
 app.post(
   '/api/payment/verify',
   async (req, res) => {
+    let connection;
+
     try {
       const {
         razorpay_order_id,
         razorpay_payment_id,
         razorpay_signature,
+        customer,
+        deliveryDate,
+        deliveryTime,
+        items,
       } = req.body;
 
+
+      /* =========================
+         BASIC VALIDATION
+      ========================= */
 
       if (
         !razorpay_order_id ||
@@ -421,9 +424,69 @@ app.post(
       }
 
 
-      /*
-       * Verify Razorpay Checkout Signature
-       */
+      if (
+        !customer?.name?.trim() ||
+        !/^\d{10}$/.test(customer?.mobile || '') ||
+        !customer?.address?.trim() ||
+        !deliveryDate ||
+        !deliveryTime ||
+        !Array.isArray(items) ||
+        items.length === 0
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            'Invalid order details.',
+        });
+      }
+
+
+      /* =========================
+        DELIVERY DATE VALIDATION
+      ========================= */
+
+      const today = new Date();
+
+      const minimumDeliveryDate = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate() + 2
+      );
+
+      const selectedDeliveryDate =
+        new Date(`${deliveryDate}T00:00:00`);
+
+      if (
+        Number.isNaN(
+          selectedDeliveryDate.getTime()
+        ) ||
+        selectedDeliveryDate <
+          minimumDeliveryDate
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            'Delivery date must be at least 2 days from today.',
+        });
+      }
+
+
+      if (
+        !/^([01]\d|2[0-3]):[0-5]\d$/.test(
+          deliveryTime
+        )
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            'Invalid delivery time.',
+        });
+      }
+
+
+      /* =========================
+         VERIFY SIGNATURE
+      ========================= */
 
       const body =
         `${razorpay_order_id}|${razorpay_payment_id}`;
@@ -480,21 +543,15 @@ app.post(
       }
 
 
-      /*
-       * Fetch actual payment directly
-       * from Razorpay server.
-       */
+      /* =========================
+         FETCH PAYMENT
+      ========================= */
 
       const payment =
         await razorpay.payments.fetch(
           razorpay_payment_id
         );
 
-
-      /*
-       * Payment must belong to
-       * same Razorpay order.
-       */
 
       if (
         payment.order_id !==
@@ -508,13 +565,8 @@ app.post(
       }
 
 
-      /*
-       * Fulfil only captured payments.
-       */
-
       if (
-        payment.status !==
-        'captured'
+        payment.status !== 'captured'
       ) {
         return res.status(409).json({
           success: false,
@@ -526,11 +578,289 @@ app.post(
       }
 
 
+      /* =========================
+         RECALCULATE TRUSTED TOTAL
+      ========================= */
+
+      let subtotal = 0;
+
+      const trustedItems = [];
+
+
+      for (const item of items) {
+
+        const product =
+          PRODUCT_CATALOG[item.id];
+
+        const quantity =
+          Number(item.quantity);
+
+
+        if (
+          !product ||
+          !Number.isInteger(quantity) ||
+          quantity <= 0
+        ) {
+          return res.status(400).json({
+            success: false,
+            message:
+              'Invalid cart item.',
+          });
+        }
+
+
+        const itemTotal =
+          product.price * quantity;
+
+
+        subtotal += itemTotal;
+
+
+        trustedItems.push({
+          productId:
+            item.id,
+
+          name:
+            product.name,
+
+          weight:
+            product.weight,
+
+          price:
+            product.price,
+
+          quantity,
+
+          itemTotal,
+        });
+      }
+
+
+      const gst =
+        Number(
+          (subtotal * 0.05).toFixed(2)
+        );
+
+
+      const packaging =
+        Number(
+          (subtotal * 0.03).toFixed(2)
+        );
+
+
+      const totalAmount =
+        Number(
+          (
+            subtotal +
+            gst +
+            packaging
+          ).toFixed(2)
+        );
+
+
+      const expectedAmountInPaise =
+        Math.round(
+          totalAmount * 100
+        );
+
+
+      /*
+       * Razorpay paid amount must match
+       * backend calculated amount.
+       */
+
+      if (
+        Number(payment.amount) !==
+        expectedAmountInPaise
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            'Payment amount mismatch.',
+        });
+      }
+
+
+      /* =========================
+         PREVENT DUPLICATE ORDER
+      ========================= */
+
+      const [existingOrders] =
+        await pool.query(
+          `
+          SELECT
+            id,
+            order_code
+          FROM orders
+          WHERE razorpay_payment_id = ?
+          LIMIT 1
+          `,
+          [
+            razorpay_payment_id,
+          ]
+        );
+
+
+      if (
+        existingOrders.length > 0
+      ) {
+        return res.status(200).json({
+          success: true,
+
+          message:
+            'Order already saved.',
+
+          orderCode:
+            existingOrders[0].order_code,
+
+          paymentId:
+            payment.id,
+
+          razorpayOrderId:
+            payment.order_id,
+        });
+      }
+
+
+      /* =========================
+         GENERATE 4 DIGIT ORDER ID
+      ========================= */
+
+      const orderCode =
+        Math.floor(
+          1000 +
+          Math.random() * 9000
+        ).toString();
+
+
+      /* =========================
+         START MYSQL TRANSACTION
+      ========================= */
+
+      connection =
+        await pool.getConnection();
+
+
+      await connection.beginTransaction();
+
+
+      /* =========================
+         SAVE ORDER
+      ========================= */
+
+      const [orderResult] =
+        await connection.execute(
+          `
+          INSERT INTO orders (
+            order_code,
+            customer_name,
+            customer_mobile,
+            delivery_address,
+            delivery_date,
+            delivery_time,
+            subtotal,
+            gst,
+            packaging,
+            total_amount,
+            delivery_charge,
+            razorpay_order_id,
+            razorpay_payment_id,
+            payment_status,
+            whatsapp_status
+          )
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `,
+          [
+            orderCode,
+
+            customer.name.trim(),
+
+            customer.mobile,
+
+            customer.address.trim(),
+
+            deliveryDate,
+            deliveryTime,
+
+            subtotal,
+
+            gst,
+
+            packaging,
+
+            totalAmount,
+
+            null,
+
+            razorpay_order_id,
+
+            razorpay_payment_id,
+
+            'paid',
+
+            'pending',
+          ]
+        );
+
+
+      const databaseOrderId =
+        orderResult.insertId;
+
+
+      /* =========================
+         SAVE ORDER ITEMS
+      ========================= */
+
+      for (
+        const item
+        of trustedItems
+      ) {
+        await connection.execute(
+          `
+          INSERT INTO order_items (
+            order_id,
+            product_id,
+            product_name,
+            weight,
+            price,
+            quantity,
+            item_total
+          )
+          VALUES (?, ?, ?, ?, ?, ?, ?)
+          `,
+          [
+            databaseOrderId,
+
+            item.productId,
+
+            item.name,
+
+            item.weight,
+
+            item.price,
+
+            item.quantity,
+
+            item.itemTotal,
+          ]
+        );
+      }
+
+
+      /* =========================
+         COMMIT
+      ========================= */
+
+      await connection.commit();
+
+
       return res.status(200).json({
         success: true,
 
         message:
-          'Payment verified successfully.',
+          'Payment verified and order saved successfully.',
+
+        orderCode,
 
         paymentId:
           payment.id,
@@ -541,14 +871,16 @@ app.post(
         paymentStatus:
           payment.status,
 
-        amount:
-          payment.amount,
-
-        currency:
-          payment.currency,
+        totalAmount,
       });
 
     } catch (error) {
+
+      if (connection) {
+        await connection.rollback();
+      }
+
+
       console.error(
         'Payment Verification Error:',
         error
@@ -558,8 +890,15 @@ app.post(
       return res.status(500).json({
         success: false,
         message:
-          'Unable to verify payment.',
+          'Unable to verify and save order.',
       });
+
+    } finally {
+
+      if (connection) {
+        connection.release();
+      }
+
     }
   }
 );
